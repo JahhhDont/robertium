@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RecRobert | Control Panel</title>
+  <style>
+    :root {
+      --bg-color: #0f0b15;
+      --sidebar-bg: #1a1425;
+      --text-color: #e0dce6;
+      --accent-color: #9d4edd;
+      --accent-glow: rgba(157, 78, 221, 0.4);
+      --card-bg: rgba(30, 24, 40, 0.6);
+      --input-bg: #2a2235;
+      --border-color: #3c3050;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background-color: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-color);
+      padding-top: 20px;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-color);
+      text-align: center;
+      margin-bottom: 40px;
+      text-shadow: 0 0 10px var(--accent-glow);
+      letter-spacing: 1px;
+    }
+
+    .nav-item {
+      padding: 15px 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #888;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      color: var(--text-color);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-item.active {
+      color: var(--accent-color);
+      background-color: rgba(157, 78, 221, 0.1);
+      border-left: 3px solid var(--accent-color);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-status {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #ff4d4d;
+      margin-right: 8px;
+      box-shadow: 0 0 8px rgba(255, 77, 77, 0.5);
+    }
+
+    .status-dot.connected {
+      background-color: #00ff88;
+      box-shadow: 0 0 8px rgba(0, 255, 136, 0.5);
+    }
+
+    .connection-panel {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input {
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 8px 12px;
+      border-radius: 4px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      border-color: var(--accent-color);
+    }
+
+    button {
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover {
+      background-color: #b76bf0;
+      box-shadow: 0 0 10px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background-color: transparent;
+      border: 1px solid var(--accent-color);
+      color: var(--accent-color);
+    }
+
+    button.secondary:hover {
+      background-color: rgba(157, 78, 221, 0.1);
+    }
+
+    /* Tabs Content */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    h2 {
+      margin-top: 0;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #bbb;
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #aaa;
+    }
+
+    .full-width {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .col {
+      flex: 1;
+    }
+
+    /* Checks/Toggles */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #3c3050;
+      transition: .4s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked+.slider {
+      background-color: var(--accent-color);
+    }
+
+    input:focus+.slider {
+      box-shadow: 0 0 1px var(--accent-color);
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(26px);
+    }
+
+    /* Player List */
+    .player-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .player-item {
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .player-item:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      border-color: var(--accent-color);
+    }
+
+    /* Logs */
+    .log-console {
+      background-color: #000;
+      color: #0f0;
+      font-family: 'Consolas', monospace;
+      padding: 15px;
+      height: 300px;
+      overflow-y: auto;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .log-entry {
+      margin-bottom: 5px;
+    }
+
+    .log-time {
+      color: #555;
+      margin-right: 10px;
+    }
+
+    /* Selected Player Footer */
+    .selected-player-footer {
+      position: fixed;
+      bottom: 0;
+      left: 250px;
+      /* Sidebar width */
+      right: 0;
+      background-color: var(--card-bg);
+      border-top: 1px solid var(--accent-color);
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      display: none;
+      /* Hidden by default */
+      justify-content: space-between;
+      align-items: center;
+      animation: slideUp 0.3s ease;
+      box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .selected-player-footer.show {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+      }
+
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .player-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Autocomplete */
+    .autocomplete-wrapper {
+      position: relative;
+    }
+
+    .autocomplete-ghost {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 12px;
+      color: #666;
+      pointer-events: none;
+      font-family: inherit;
+      font-size: inherit;
+      border: 1px solid transparent;
+    }
+
+    .autocomplete-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 100;
+      display: none;
+    }
+
+    .autocomplete-dropdown.show {
+      display: block;
+    }
+
+    .autocomplete-item {
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .autocomplete-item:hover,
+    .autocomplete-item.selected {
+      background: rgba(157, 78, 221, 0.2);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="brand">RecRobert</div>
+    <div class="nav-item active" onclick="showTab('main')">Main</div>
+    <div class="nav-item" onclick="showTab('gunmods')">Gun mods</div>
+    <div class="nav-item" onclick="showTab('spawn')">Asset spawn</div>
+    <div class="nav-item" onclick="showTab('players')">Player list</div>
+    <div class="nav-item" onclick="showTab('logs')">Logs</div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <!-- Header Status -->
+    <div class="header-status">
+      <div id="statusDot" class="status-dot"></div>
+      <div class="connection-panel">
+        <input type="text" id="ipInput" placeholder="Quest IP Address" value="192.168.12.222">
+        <button onclick="connect()">Connect</button>
+      </div>
+    </div>
+
+    <!-- Main Tab -->
+    <div id="tab-main" class="tab-content active">
+      <div class="card">
+        <h2>Features</h2>
+        <div class="toggle-row">
+          <span>Fly</span>
+          <label class="switch">
+            <input type="checkbox" onchange="toggleFeature('fly', this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>Point instantiate</span>
+          <label class="switch">
+            <input type="checkbox" onchange="toggleFeature('point_spawn', this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>Quest god mode</span>
+          <label class="switch">
+            <input type="checkbox" onchange="toggleFeature('god_mode', this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gun Mods Tab -->
+    <div id="tab-gunmods" class="tab-content">
+      <div class="card">
+        <h2>Gun Modifications</h2>
+        <div class="toggle-row">
+          <span>No cooldown</span>
+          <label class="switch">
+            <input type="checkbox" onchange="toggleFeature('no_cooldown', this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>Infinite ammo</span>
+          <label class="switch">
+            <input type="checkbox" onchange="toggleFeature('infinite_ammo', this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>Shoot thru walls</span>
+          <label class="switch">
+            <input type="checkbox" onchange="toggleFeature('shoot_thru_walls', this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Asset Spawn Tab -->
+    <div id="tab-spawn" class="tab-content">
+      <div class="card">
+        <h2>Spawn configuration</h2>
+        <div class="form-group">
+          <label>Prefab name</label>
+          <div class="autocomplete-wrapper">
+            <div id="prefabGhost" class="autocomplete-ghost"></div>
+            <input type="text" id="prefabInput" class="full-width" placeholder="e.g. [QuestSword]" autocomplete="off"
+              oninput="onPrefabInput()" onkeydown="onPrefabKeydown(event)" onblur="setTimeout(hideDropdown, 150)">
+            <div id="prefabDropdown" class="autocomplete-dropdown"></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <label>Scale</label>
+              <input type="number" id="scaleInput" class="full-width" value="1.0" step="0.1"
+                oninput="syncSpawnSettings()">
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" id="amountInput" class="full-width" value="1" min="1" max="50"
+                oninput="syncSpawnSettings()">
+            </div>
+          </div>
+        </div>
+
+        <button onclick="spawnPrefab()" class="full-width">Spawn asset</button>
+      </div>
+    </div>
+
+    <!-- Player List Tab -->
+    <div id="tab-players" class="tab-content">
+      <div class="card">
+        <h2>Active players</h2>
+        <ul id="playerList" class="player-list">
+          <!-- Javascript will populate this -->
+          <li class="player-item">
+            <span>Waiting for connection...</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Logs Tab -->
+    <div id="tab-logs" class="tab-content">
+      <div class="card">
+        <h2>System logs</h2>
+        <div id="logConsole" class="log-console">
+          <div class="log-entry"><span class="log-time">[System]</span> Interface initialized.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Selected Player Footer (Global, shows only on players tab) -->
+  <div id="selectedPlayerFooter" class="selected-player-footer">
+    <div>
+      <strong>Selected: </strong> <span id="selectedPlayerName" style="color: var(--accent-color);">None</span>
+    </div>
+    <div class="player-actions">
+      <button class="secondary" onclick="dropConnection()"
+        style="background-color: #ff4444; border-color: #ff4444; color: white;">Drop 1</button>
+      <button class="secondary" onclick="dropConnection2()"
+        style="background-color: #cc0000; border-color: #cc0000; color: white;">Drop 2</button>
+      <button class="secondary" onclick="slavePlayer()"
+        style="background-color: #9944ff; border-color: #9944ff; color: white;">Slave</button>
+      <button class="secondary" onclick="destroyPlayer()"
+        style="background-color: #ff8800; border-color: #ff8800; color: white;">Destroy</button>
+      <button class="secondary" onclick="despawnPlayer()"
+        style="background-color: #0088ff; border-color: #0088ff; color: white;">Despawn</button>
+      <button class="secondary" onclick="respawnPlayer()"
+        style="background-color: #00aa44; border-color: #00aa44; color: white;">Respawn</button>
+      <button onclick="document.getElementById('selectedPlayerFooter').classList.remove('show')">Close</button>
+    </div>
+  </div>
+
+  <script>
+    let ws;
+    let manualToggleInfo = { feature: null, time: 0 };
+    let selectedPlayer = null;
+    let autoConnectInterval = null;
+
+    // --- INIT ---
+    window.onload = () => {
+      const savedIp = localStorage.getItem('quest_ip');
+      if (savedIp) {
+        document.getElementById('ipInput').value = savedIp;
+        startAutoConnect();
+      }
+    };
+
+    function startAutoConnect() {
+      if (autoConnectInterval) clearInterval(autoConnectInterval);
+      autoConnectInterval = setInterval(() => {
+        if (!ws || (ws.readyState !== WebSocket.OPEN && ws.readyState !== WebSocket.CONNECTING)) {
+          // simple retry if IP present
+          if (document.getElementById('ipInput').value) connect();
+        }
+      }, 500);
+    }
+
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+
+      const navs = document.querySelectorAll('.nav-item');
+      if (tabName === 'main') navs[0].classList.add('active');
+      if (tabName === 'gunmods') navs[1].classList.add('active');
+      if (tabName === 'spawn') navs[2].classList.add('active');
+      if (tabName === 'players') navs[3].classList.add('active');
+      if (tabName === 'logs') navs[4].classList.add('active');
+
+      // Footer Visibility Logic
+      const footer = document.getElementById('selectedPlayerFooter');
+      if (tabName === 'players' && selectedPlayer) {
+        footer.classList.add('show');
+      } else {
+        footer.classList.remove('show');
+      }
+    }
+
+    function log(msg) {
+      const consoleEl = document.getElementById('logConsole');
+      const time = new Date().toLocaleTimeString();
+      consoleEl.innerHTML += `<div class="log-entry"><span class="log-time">[${time}]</span> ${msg}</div>`;
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function connect() {
+      const ip = document.getElementById('ipInput').value;
+      if (!ip) return;
+
+      // Avoid double connection attempts
+      if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) return;
+
+      log("Connecting to " + ip + "...");
+      ws = new WebSocket(`ws://${ip}:8080`);
+
+      ws.onopen = () => {
+        log("Connected!");
+        document.getElementById('statusDot').classList.add('connected');
+        localStorage.setItem('quest_ip', ip); // Save IP
+      };
+
+      ws.onclose = () => {
+        document.getElementById('statusDot').classList.remove('connected');
+      };
+
+      ws.onerror = (err) => {
+        // Silent error for auto-connect spam
+        console.log("WS Error", err);
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === 'status') {
+            updatePlayerList(data.players);
+
+            if (Date.now() - manualToggleInfo.time > 1000) {
+              if (data.features) {
+                syncToggle('fly', data.features.fly);
+                syncToggle('point_spawn', data.features.point_spawn);
+              }
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      };
+    }
+
+    function syncToggle(feature, state) {
+      const checkbox = document.querySelector(`input[onchange*="${feature}"]`);
+      if (checkbox && checkbox.checked !== state) {
+        checkbox.checked = state;
+      }
+    }
+
+    function spawnPrefab() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+      const prefab = document.getElementById('prefabInput').value;
+      const amount = parseInt(document.getElementById('amountInput').value);
+      const scale = parseFloat(document.getElementById('scaleInput').value);
+
+      if (!prefab) {
+        log("Enter prefab name!");
+        return;
+      }
+
+      const cmd = {
+        cmd: "spawn",
+        prefab: prefab,
+        amount: amount,
+        scale: scale
+      };
+
+      ws.send(JSON.stringify(cmd));
+      log(`Spawned: ${prefab} (x${amount}, scale ${scale})`);
+    }
+
+    function toggleFeature(feature, enabled) {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+      manualToggleInfo = { feature: feature, time: Date.now() };
+
+      let cmdStr = "";
+      if (feature === 'fly') cmdStr = enabled ? "fly_on" : "fly_off";
+      else if (feature === 'point_spawn') cmdStr = enabled ? "point_spawn_on" : "point_spawn_off";
+      else if (feature === 'god_mode') cmdStr = enabled ? "god_mode_on" : "god_mode_off";
+      else if (feature === 'no_cooldown') cmdStr = enabled ? "no_cooldown_on" : "no_cooldown_off";
+      else if (feature === 'infinite_ammo') cmdStr = enabled ? "infinite_ammo_on" : "infinite_ammo_off";
+      else if (feature === 'shoot_thru_walls') cmdStr = enabled ? "shoot_thru_walls_on" : "shoot_thru_walls_off";
+
+      if (cmdStr) {
+        log(`Toggled: ${cmdStr}`);
+        ws.send(JSON.stringify({ cmd: cmdStr }));
+      }
+    }
+
+    function updatePlayerList(players) {
+      // Always update - no caching
+      const list = document.getElementById('playerList');
+      list.innerHTML = "";
+      players.forEach(p => {
+        const li = document.createElement('li');
+        li.className = 'player-item';
+
+        let nameHtml = `<span>${p.name}</span>`;
+        if (p.is_local) {
+          nameHtml = `<span style="color: purple; font-weight: bold;">${p.name}</span>`;
+        }
+
+        li.innerHTML = `${nameHtml} <small>ID: ${p.id}</small>`;
+        li.onclick = () => { selectPlayer(p); };
+        list.appendChild(li);
+      });
+    }
+
+    function selectPlayer(p) {
+      selectedPlayer = p;
+      document.getElementById('selectedPlayerName').innerText = p.name;
+
+      // Show footer only if on players tab
+      const footer = document.getElementById('selectedPlayerFooter');
+      // Check if players tab is active?
+      if (document.getElementById('tab-players').classList.contains('active')) {
+        footer.classList.add('show');
+      }
+      log(`Selected: ${p.name}`);
+    }
+
+    function dropConnection() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        log("Not connected!");
+        return;
+      }
+      if (!selectedPlayer) {
+        log("No player selected!");
+        return;
+      }
+
+      const cmd = {
+        cmd: "drop_connection",
+        player_id: selectedPlayer.id
+      };
+
+      ws.send(JSON.stringify(cmd));
+      log(`Dropping connection (Drop 1): ${selectedPlayer.name} (ID: ${selectedPlayer.id})`);
+    }
+
+    function dropConnection2() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        log("Not connected!");
+        return;
+      }
+      if (!selectedPlayer) {
+        log("No player selected!");
+        return;
+      }
+
+      const cmd = {
+        cmd: "drop_connection_2",
+        player_id: selectedPlayer.id
+      };
+
+      ws.send(JSON.stringify(cmd));
+      log(`Dropping connection (Drop 2): ${selectedPlayer.name} (ID: ${selectedPlayer.id})`);
+    }
+
+    function slavePlayer() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        log("Not connected!");
+        return;
+      }
+      if (!selectedPlayer) {
+        log("No player selected!");
+        return;
+      }
+
+      const cmd = {
+        cmd: "slave",
+        player_id: selectedPlayer.id
+      };
+
+      ws.send(JSON.stringify(cmd));
+      log(`Enslaving: ${selectedPlayer.name} (ID: ${selectedPlayer.id})`);
+    }
+
+    function destroyPlayer() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        log("Not connected!");
+        return;
+      }
+      if (!selectedPlayer) {
+        log("No player selected!");
+        return;
+      }
+
+      const cmd = {
+        cmd: "destroy",
+        player_id: selectedPlayer.id
+      };
+
+      ws.send(JSON.stringify(cmd));
+      log(`Destroy: ${selectedPlayer.name} (ID: ${selectedPlayer.id})`);
+    }
+
+    function despawnPlayer() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        log("Not connected!");
+        return;
+      }
+      if (!selectedPlayer) {
+        log("No player selected!");
+        return;
+      }
+
+      const cmd = {
+        cmd: "despawn",
+        player_id: selectedPlayer.id
+      };
+
+      ws.send(JSON.stringify(cmd));
+      log(`Despawn RPC: ${selectedPlayer.name} (ID: ${selectedPlayer.id})`);
+    }
+
+    function respawnPlayer() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        log("Not connected!");
+        return;
+      }
+      if (!selectedPlayer) {
+        log("No player selected!");
+        return;
+      }
+
+      const cmd = {
+        cmd: "respawn",
+        player_id: selectedPlayer.id
+      };
+
+      ws.send(JSON.stringify(cmd));
+      log(`Respawn RPC: ${selectedPlayer.name} (ID: ${selectedPlayer.id})`);
+    }
+
+    // --- PREFAB AUTOCOMPLETE ---
+    const PREFABS = ["[Die]", "[Dart]", "[Whip]", "[Seat]", "[Chip]", "[Port]", "[Radio]", "[Arrow]", "[RCCar]", "[Toast]", "[FatPot]", "[Glider]", "[Bucket]", "[Player]", "[Eraser]", "[Marker]", "[Grenade]", "[Longbow]", "[SoloCup]", "[GiftBox]", "[PoolCue]", "[UGCArea]", "[FogNode]", "[FlagGoal]", "[FlagTool]", "[Crossbow]", "[DollyEnd]", "[Polaroid]", "[LogEntry]", "[PoolBall]", "[BoxShape]", "[MakerPen]", "[Arena_EMP]", "[LootChest]", "[SciFatPot]", "[LogScreen]", "[PoolTable]", "[ConeShape]", "[PipeShape]", "[TubeShape]", "[Basketball]", "[Microphone]", "[StickyNote]", "[WhipPopper]", "[QuestSword]", "[SoccerBall]", "[Art Canvas]", "[TennisBall]", "[OutfitTool]", "[DollyOrbit]", "[DollyStart]", "[ClampGizmo]", "[Seat_NoUGC]", "[Sandbox_D4]", "[Sandbox_D6]", "[Sandbox_D8]", "[DonutShape]", "[MoundShape]", "[WedgeShape]", "[HomeScreen]", "[StopScreen]", "[UGCSpawner]", "[SunCircuit]", "[RoomARPlane]", "[BowlingBall]", "[RadioScreen]", "[FlagAndGoal]", "[QuestShield]", "[WaterBottle]", "[RoomComment]", "[Wrist_Watch]", "[ShareCamera]", "[PistonGizmo]", "[Sandbox_Ham]", "[PoolCueRack]", "[Sandbox_D10]", "[Sandbox_D12]", "[Sandbox_D20]", "[CharadesPen]", "[SphereShape]", "[DebugScreen]", "[CheerScreen]", "[StoreScreen]", "[ArenaManager]", "[Arena_Pistol]", "[CharadesCard]", "[DiscGolfDisc]", "[StickyPoster]", "[PaintballGun]", "[FatPot_Large]", "[CrossbowBolt]", "[SoccerShield]", "[PingpongBall]", "[Trophy_Oscar]", "[FeedbackTool]", "[EraserMarker]", "[CostumeDummy]", "[RotatorGizmo]", "[MirrorHolder]", "[Vehicle_Wolf]", "[Sandbox_Bell]", "[Sandbox_Cone]", "[Sandbox_Seat]", "[Sandbox_Text]", "[Sandbox_Wall]", "[PoolTriangle]", "[DiamondShape]", "[PyramidShape]", "[PeopleScreen]", "[ReportScreen]", "[EventsScreen]", "[CircuitGroup]", "[UGCSpawnerV2]", "[BloomCircuit]", "[GameRoleNode]", "[Arena_Grenade]", "[Arena_RailGun]", "[Arena_Shotgun]", "[DodgeballBall]", "[AmbienceRadio]", "[ImposterRadio]", "[ProximityMine]", "[Quest_Boulder]", "[SciFi_Grenade]", "[SoccerManager]", "[PlayerBooster]", "[PlayerDisplay]", "[DrawingObject]", "[Sandbox_Glass]", "[TriggerVolume]", "[Sandbox_Couch]", "[Sandbox_Floor]", "[Sandbox_Stool]", "[Sandbox_D4_V2]", "[Sandbox_D6_V2]", "[Sandbox_D8_V2]", "[RemoteControl]", "[CylinderShape]", "[HalfPipeShape]", "[ProfileScreen]", "[CircuitBeacon]", "[IndicatorNode]", "[SkyBoxCircuit]", "[BowlingManager]", "[Charades_Stage]", "[PokerChipGroup]", "[StackableBlock]", "[Chair_Moveable]", "[PaddleballBall]", "[QuestMeatSword]", "[Standee_Bear01]", "[Standee_Male01]", "[PlayerCombatUI]", "[Sandbox_Barrel]", "[Sandbox_Button]", "[Sandbox_Candle]", "[Sandbox_Meeple]", "[Sandbox_Mirror]", "[Sandbox_SMores]", "[Token_Particle]", "[SandboxDiceSet]", "[Sandbox_D10_V2]", "[Sandbox_D12_V2]", "[Sandbox_D20_V2]", "[MessagesScreen]", "[VoteKickScreen]", "[BackpackScreen]", "[ThisRoomScreen]", "[SettingsScreen]", "[SendGiftScreen]", "[FunctionHeader]", "[AnimationGizmo]", "[UGCAiMoveOrder]", "[UGCAIPathPoint]", "[RRUIRootScreen]", "[CharadesManager]", "[DiscGolfManager]", "[PaintballShield]", "[Crossbow_Hunter]", "[Jumbotron_Wires]", "[LootChest_SciFi]", "[RecRallyManager]", "[Pingpong_Paddle]", "[Trophy_MakerPen]", "[CreationContext]", "[AudioEffectZone]", "[GizmoLinkVisual]", "[PistonGizmo_CV2]", "[Sandbox_Ceiling]", "[Sandbox_Lockers]", "[Sandbox_Speaker]", "[RCCarSandboxSet]", "[HalfSphereShape]", "[CannedChatEntry]", "[ChecklistScreen]", "[PlatformInfoRow]", "[AgeDialogScreen]", "[BusConfigButton]", "[ParticleEmitter]", "[PlayerEventNode]", "[StateTransition]", "[Sandbox_Fog_VFX]", "[DodgeballManager]", "[PlayingCardGroup]", "[PaintballManager]", "[PaintballShotgun]", "[Jumbotron_screen]", "[Rope_Net_Sandbox]", "[Standee_Female01]", "[Standee_Female02]", "[Standee_Female03]", "[Trophy_Moderator]", "[GiftBoxChecklist]", "[SandboxMarkerSet]", "[GreenScreen_tool]", "[CostumeDummyPlus]", "[RotatorGizmo_CV2]", "[HolotarProjector]", "[Sandbox_Campfire]", "[Sandbox_LogBench]", "[Sandbox_RoomDoor]", "[Sandbox_Snowball]", "[Sandbox_Text_CV2]", "[LegacyWedgeShape]", "[VFX_Default_Goal]", "[ChatThreadScreen]", "[PhotoImageScreen]", "[AISettingsScreen]", "[CreateRoomScreen]", "[PlayerListScreen]", "[GameGetScoreNode]", "[GameSetScoreNode]", "[GameSetStateNode]", "[Sandbox_Leaf_VFX]", "[SandboxBowlingPin]", "[DrawableClipboard]", "[MicrophoneManager]", "[PaddleballManager]", "[Paddleball_Paddle]", "[RecRoyale_Grenade]", "[Quest_Goblin_Wand]", "[Quest_Pirate1_Mug]", "[Quest_Pirate1_Oar]", "[StuntRunner_Floor]", "[Art Canvas_Square]", "[KOConsumable_Bees]", "[KOConsumable_Cola]", "[GameConfiguration]", "[Merch_Token_Stack]", "[ShareCameraScreen]", "[NavMeshBakeVolume]", "[Vector_Gadget_CV2]", "[SmoothLookAtGizmo]", "[TriggerVolume_CV2]", "[Sandbox_BoxSquare]", "[Sandbox_GameTable]", "[Sandbox_MagicDoor]", "[SandboxDiceSet_V2]", "[SandboxWelcomeMat]", "[RoomBanListScreen]", "[CircuitStageLight]", "[GetPlayerStatNode]", "[ImpulseButtonNode]", "[ObjectSetTagsNode]", "[PlayerCreatedSign]", "[SetPlayerStatNode]", "[StateMachineState]", "[QuestAIController]", "[RoleChipSpawnHint]", "[Arena_AutomaticGun]", "[MainframeEncounter]", "[IcebreakersCardSet]", "[RecCenter_Cafe_Mug]", "[OrientationManager]", "[Quest_SciFi_Pistol]", "[Quest_BatEnemyBase]", "[BuggyBodyCollision]", "[RecRoyale_Backpack]", "[SoccerPowerup_Star]", "[Standee_Skeleton01]", "[Standee_Skeleton02]", "[KOConsumable_Fangs]", "[PlayerDisplayDummy]", "[MoveableWhiteboard]", "[Sandbox_Paintbrush]", "[InvisibleCollision]", "[UGCSkinnedRenderer]", "[CostumeEquipScreen]", "[Sandbox_Book_Green]", "[Sandbox_Button_CV2]", "[Sandbox_CouchChair]", "[Sandbox_Minifridge]", "[Sandbox_PokerChair]", "[Sandbox_SittingLog]", "[Sandbox_Table_Tall]", "[Bounce_Pad_Sandbox]", "[Checkpoint_Sandbox]", "[LegacyPyramidShape]", "[MakerPenMainScreen]", "[BugReportingScreen]", "[RoomCommentsScreen]", "[AnnouncementScreen]", "[SavedOutfitsScreen]", "[EventDetailsScreen]", "[RoomWarningsScreen]", "[Vehicle_RallyBuggy]", "[ObjectRespawnPoint]", "[DiscGolfGlowingDisc]", "[Quest_Dracula1_Rake]", "[Quest_Pirate1_Plate]", "[Quest_Pirate1_Torch]", "[MiniLootChest_SciFi]", "[Quest_SciFi_RailGun]", "[Quest_SciFi_Shotgun]", "[BattleRoyaleManager]", "[RecRoyale_PlayerMap]", "[Soccer_SpeedPowerup]", "[StuntRunnerRoomBase]", "[StuntRunner_Manager]", "[StuntRunner_Ceiling]", "[Sandbox_Link_Button]", "[Trophy_Clapperboard]", "[KOConsumable_Ranger]", "[KOConsumable_Shield]", "[LatteConsumableTool]", "[SushiConsumableTool]", "[PlayerHighlightBeam]", "[ScoreboardProjector]", "[HolotarReviewScreen]", "[Sandbox_Book_Yellow]", "[Sandbox_Friendotron]", "[Sandbox_GreenScreen]", "[Sandbox_Ladder_Hook]", "[Sandbox_StonePillar]", "[Sandbox_Table_Short]", "[Sandbox_Wall_Window]", "[MessageDialogScreen]", "[MicSpamDialogScreen]", "[PlayerDetailsScreen]", "[ChooseSubroomDialog]", "[CodeOfConductScreen]", "[RecRoyaleInfoScreen]", "[RoomBanPlayerScreen]", "[ParticleEmitter_CV2]", "[ScoreboardSetupNode]", "[ColorGradingCircuit]", "[Arena_RocketLauncher]", "[RecCenter_Cafe_Plate]", "[Chair_White_Moveable]", "[PaintballRifleScoped]", "[Quest_Pirate1_RumJug]", "[Quest_SciFi1_Manager]", "[RecRoyale_WinnerDoor]", "[PermanentHairDyeTool]", "[CouponConsumableTool]", "[KOConsumable_Grenade]", "[BubblyConsumableTool]", "[FoodConsumable_Latte]", "[FoodConsumable_Sushi]", "[GiftBox_Merch_Visual]", "[LeaderboardProjector]", "[FullBodyCostumeDummy]", "[SandboxToolGoalLarge]", "[SandboxToolGoalSmall]", "[Sandbox_DiscGolfGoal]", "[Sandbox_BoxRectangle]", "[Sandbox_JackOLantern]", "[Sandbox_Shelves_Tall]", "[Sandbox_SnowballPile]", "[Sandbox_VerticalWall]", "[BirthdayDialogScreen]", "[ChangePasswordScreen]", "[ChooseFreeGiftScreen]", "[CreatePasswordScreen]", "[ImportRoomBansScreen]", "[SFXNodeVisualization]", "[Sandbox_Confetti_VFX]", "[Sandbox_Firework_VFX]", "[Microphone_Conference]", "[PaintballAssaultRifle]", "[Quest_Dracula1_Shovel]", "[Quest_Goblin1_Manager]", "[Quest_Goblin2_Manager]", "[Quest_Pirate1_Cutlass]", "[Quest_Pirate1_Manager]", "[Button_StuntRunnerEnd]", "[StuntRunner_Wall_Long]", "[LootChest_Stuntrunner]", "[Sandbox_Glowstick_Red]", "[Light_Chevron_Sandbox]", "[DefaultConsumableTool]", "[KOConsumable_BearClaw]", "[Consumables_Apple_Red]", "[Consumables_Latte_Cup]", "[Consumables_Sushi_Box]", "[FoodConsumable_Bubbly]", "[PlayerValidationDummy]", "[SandboxToolGoalMedium]", "[Sandbox_Audio_Sampler]", "[Sandbox_BackstopShort]", "[Sandbox_ConcreteBlock]", "[Sandbox_FlatTreeLarge]", "[Sandbox_FlatTreeSmall]", "[Sandbox_MocktailMixer]", "[Sandbox_Mocktail_Tall]", "[Sandbox_Shelves_Short]", "[Sandbox_Table_Meeting]", "[Sandbox_Toggle_Button]", "[VoteLevelDialogScreen]", "[CloneRoomDialogScreen]", "[ReportInventionDialog]", "[PlayerRoleMappingNode]", "[PlayerTeamMappingNode]", "[WaveNodeVisualization]", "[Sandbox_Fireflies_VFX]", "[Sandbox_Wind_Wavy_VFX]", "[Chair_White_Stationary]", "[Paintball_PaintThrower]", "[Quest_Dracula1_Manager]", "[Quest_Goblin_WitchBoss]", "[Quest_Pirate1_BarStool]", "[Quest_Pirate1_HookHand]", "[Quest_Pirate1_LostLoot]", "[Quest_Pirate_BossEnemy]", "[Quest_Witch_Projectile]", "[RecRoyale_GameplayZone]", "[RecRoyale_HealthPotion]", "[RecRoyale_ShieldPotion]", "[StuntRunner_ScoreBoard]", "[StuntRunner_Wall_Short]", "[Sandbox_RootBeerBottle]", "[Sandbox_Glowstick_Blue]", "[StageLight_Can_Sandbox]", "[Speaker_DesktopSharing]", "[KOConsumable_FryingPan]", "[KOConsumable_StarPower]", "[KOConsumable_TireTrack]", "[Consumables_Latte_Tray]", "[RootBeerConsumableTool]", "[GameRuleWrapperCircuit]", "[GiftBoxDailyChallenges]", "[HandheldStreamerCamera]", "[SandboxPlayerGoalLarge]", "[HolotarCountdownScreen]", "[HolotarRecordingScreen]", "[HolotarUploadingScreen]", "[Sandbox_FlatTreeMedium]", "[Sandbox_HorizontalWall]", "[Sandbox_Houseplant_Fig]", "[Sandbox_Table_PingPong]", "[Impulse_Volume_Sandbox]", "[SandboxSceneSpawnPoint]", "[ChangeNameDialogScreen]", "[UsernamePasswordScreen]", "[ReportRoomDialogScreen]", "[IntroduceFriendsDialog]", "[ManageMembershipScreen]", "[CircuitNetworkedObject]", "[DelayNodeVisualization]", "[DynamicSpotlightGadget]", "[GetLeaderboardStatNode]", "[SetLeaderboardStatNode]", "[TimerNodeVisualization]", "[Quest_Goblin_BogMonster]", "[Quest_Goblin_FirePotion]", "[Quest_Pirate1_Flintlock]", "[Quest_Pirate1_FryingPan]", "[Quest_Pirate1_LootChest]", "[Quest_Pirate1_PushBroom]", "[Quest_SkeletonEnemyBase]", "[StuntRunner_LeaderBoard]", "[Sandbox_Showcase_Poster]", "[Speaker_Concert_Sandbox]", "[SpringBoard_2x2_Sandbox]", "[Standee_Skeleton_Fiddle]", "[KOConsumable_SkullWings]", "[Consumables_Bubbly_Tray]", "[Consumables_PopcornBall]", "[Consumables_Popcorn_Box]", "[Consumable_Token_Coupon]", "[FoodConsumable_RootBeer]", "[RedApplesConsumableTool]", "[EgoPotionConsumableTool]", "[Sandbox_GameTable_Small]", "[Sandbox_Mocktail_Goblet]", "[SpectatorStreamerScreen]", "[AnnouncementImageScreen]", "[RestoreRoomDialogScreen]", "[MembershipDetailsScreen]", "[PersonalBlockListScreen]", "[StorePurchaseItemScreen]", "[DynamicPointLightGadget]", "[ObjectPlayerMappingNode]", "[OutputNodeVisualization]", "[RandomNodeVisualization]", "[Sandbox_MuzzleFlash_VFX]", "[RecCenter_Cafe_CoffeePot]", "[PaintballGrenadeLauncher]", "[Quest_Dracula1_Flintlock]", "[Quest_Dracula1_LootChest]", "[Quest_Dracula1_PitchFork]", "[Quest_Goblin_FirePowerup]", "[Quest_Pirate1_BeerBottle]", "[Quest_SciFi_AutomaticGun]", "[StuntRunner_BoostManager]", "[Sandbox_Glowstick_Orange]", "[Sandbox_Glowstick_Purple]", "[Sparklers_ConsumableTool]", "[CakeYellowConsumableTool]", "[CandyAppleConsumableTool]", "[Consumables_Apple_Basket]", "[Consumables_Bubbly_Empty]", "[Consumables_Donut_Glazed]", "[FoodConsumable_RedApples]", "[StandaloneShapeContainer]", "[PlayerValidationDummySet]", "[DesktopScreenSharingTool]", "[Sandbox_Microphone_Stand]", "[Sandbox_Mocktail_Martini]", "[VFX_Default_HitParticles]", "[ConfirmationDialogScreen]", "[MicrophoneTutorialScreen]", "[BooleanNodeVisualization]", "[CircuitDefaultPinDisplay]", "[PlayerRespawnPointVisual]", "[RangefinderVisualization]", "[RespawnNodeVisualization]", "[SFXNodeVisualization_CV2]", "[BackgroundObjectsCircuit]", "[EditGameRoleOrdersScreen]", "[EditRoomRoleOrdersScreen]", "[Arena_Jumbotron_Mainframe]", "[Arena_PowerWeapon_BeamGun]", "[Quest_Pirate1_CoconutBomb]", "[CrashPad_1x2_Thin_Sandbox]", "[Light_Strip_Short_Sandbox]", "[Scaffolding_Shiny_Sandbox]", "[CheesePizzaConsumableTool]", "[Consumables_Donut_Frosted]", "[Consumables_Pizza_OpenBox]", "[FoodConsumable_CandyApple]", "[FoodConsumable_YellowCake]", "[SciFiPotionConsumableTool]", "[ShareCameraSettingsScreen]", "[ConfigurableCollision_Box]", "[Sandbox_Mocktail_Stemless]", "[Sandbox_Toggle_Button_CV2]", "[MakerPenPaletteMainScreen]", "[MakerPenPaletteTagsScreen]", "[AccountStatusDialogScreen]", "[ImportFriendsDialogScreen]", "[RoomInstanceBrowserScreen]", "[ComparerNodeVisualization]", "[SelectorNodeVisualization]", "[VariableNodeVisualization]", "[Sandbox_EngineBooster_VFX]", "[Sandbox_Impact_Weapon_VFX]", "[Quest_Dracula1_1H-Crossbow]", "[Quest_Dracula1_BlunderBuss]", "[Quest_Dracula1_DraculaBoss]", "[StageLight_PlayerFollowing]", "[Stuntrunner_Pickup_Sandbox]", "[CrashPad_1x2_Thick_Sandbox]", "[Light_Marquee_Long_Sandbox]", "[Cake87FlavorConsumableTool]", "[Consumables_Donuts_OpenBox]", "[Consumables_Pretzel_Salted]", "[Consumables_Sushi_HandRoll]", "[FoodConsumable_CheesePizza]", "[SupremePizzaConsumableTool]", "[Sandbox_Mocktail_Margarita]", "[Sandbox_Mocktail_Milkshake]", "[Sandbox_Table_Coffee_Large]", "[SaveOutfitSlotDialogScreen]", "[DynamicSpotlightGadget_CV2]", "[ViewGameRoleSettingsScreen]", "[EditRoomRoleSettingsScreen]", "[Quest_Dracula1_SkeletonBone]", "[Quest_Pirate1_BreakableBone]", "[Quest_Pirate1_BreakableFish]", "[Quest_Pirate_CannoneerEnemy]", "[UGC_RecRally_Pickup_Sandbox]", "[RecRoyale_PlayerCombatUI_3D]", "[CakeChocolateConsumableTool]", "[CakeRedVelvetConsumableTool]", "[Consumables_Donut_JamFilled]", "[Consumables_RootBeer_Bottle]", "[Consumables_RootBeer_Holder]", "[Consumables_Sushi_NigiriEgg]", "[FoodConsumable_87FlavorCake]", "[FoodConsumable_Donut_Glazed]", "[FoodConsumable_SupremePizza]", "[HawaiianPizzaConsumableTool]", "[HairDyePotionConsumable_Red]", "[Goblin1PotionConsumableTool]", "[Goblin2PotionConsumableTool]", "[HandPotionConsumable_SciFi1]", "[Pirate1PotionConsumableTool]", "[HeadPotionConsumable_DKMode]", "[HolotarStartRecordingScreen]", "[Sandbox_Houseplant_Dracaena]", "[BoomMicrophoneStand_Sandbox]", "[MakerPenPaletteConfigScreen]", "[CombinatorNodeVisualization]", "[DynamicPointLightGadget_CV2]", "[Sandbox_Impact_Snowball_VFX]", "[Arena_Hangar3_BasicEncounter]", "[VFX_PaintThrower_MuzzleFlash]", "[Quest_Pirate1_StoreLootChest]", "[Quest_Goblin_KnightSpinEnemy]", "[Quest_VolleyEnemy_Projectile]", "[CrashPad_Scaffolding_Sandbox]", "[Sandbox_CodeOfConduct_Poster]", "[Consumables_Cake_Yellow_Tray]", "[Consumables_Pretzels_OpenBox]", "[Consumables_Sushi_NigiriTuna]", "[Donuts_Glazed_ConsumableTool]", "[FoodConsumable_ChocolateCake]", "[FoodConsumable_Donut_Frosted]", "[FoodConsumable_HawaiianPizza]", "[FoodConsumable_RecCon_Bubbly]", "[FoodConsumable_RedVelvetCake]", "[PepperoniPizzaConsumableTool]", "[HairDyePotionConsumable_Blue]", "[HairDyePotionConsumable_Cyan]", "[HairDyePotionConsumable_Pink]", "[HairDyePotionConsumable_Teal]", "[Dracula1PotionConsumableTool]", "[HandPotionConsumable_Goblin1]", "[HandPotionConsumable_Goblin2]", "[HandPotionConsumable_Pirate1]", "[Sandbox_StreamingCameraPoint]", "[BroadcastCameraStand_Sandbox]", "[MakerPenPaletteNewPortDialog]", "[VFX_Default_PowerupParticles]", "[RoomCommentInputDialogScreen]", "[Quest_Dracula1_StoreLootChest]", "[Quest_Pirate1_CoinStack_Small]", "[Quest_Dracula1_DraculaBossBat]", "[Quest_SkeletonEnemy_MeleeBase]", "[RecRoyale_Frontier_WinnerSign]", "[RecRoyale_Rifle_Ammo_LootTool]", "[Button_StuntRunnerEnd_Sandbox]", "[StuntRunnerJumbotron_Makerpen]", "[Consumables_Sparklers_OpenBox]", "[Quest_Pirate1_Standee_PhotoOp]", "[Consumables_Bubbly_FluteGlass]", "[Consumables_Cake_Yellow_Slice]", "[Consumables_CheesePizza_Slice]", "[Consumables_Donut_BostonCreme]", "[Consumables_RecConBubbly_Tray]", "[Donuts_Frosted_ConsumableTool]", "[FoodConsumable_Donut_Assorted]", "[FoodConsumable_PepperoniPizza]", "[FoodConsumable_Popcorn_Butter]", "[FoodConsumable_Pretzel_Salted]", "[Popcorn_Butter_ConsumableTool]", "[Pretzel_Salted_ConsumableTool]", "[HairDyePotionConsumable_Green]", "[HandPotionConsumable_Dracula1]", "[Sandbox_Houseplant_SnakePlant]", "[DefaultWorldSpaceNotification]", "[StateMachineNodeVisualization]", "[Sandbox_Explosion_Grenade_VFX]", "[Arena_Cyberjunk_BasicEncounter]", "[Quest_Dracula1_CoinStack_Small]", "[Quest_Dracula1_Crossbow_Hunter]", "[Quest_Goblin_RotatingBossEnemy]", "[Quest_Scifi_JumbotronBossEnemy]", "[Quest_Goblin_KnightChargeEnemy]", "[FoodConsumable_Popcorn_Flaming]", "[Quest_Goblin_VolleyRangedEnemy]", "[Quest_SkeletonEnemy_RangedBase]", "[RecRoyale_Pistol_Ammo_LootTool]", "[ChocolateVarietyConsumableTool]", "[Consumables_Cake_87Flavor_Tray]", "[Popcorn_Flaming_ConsumableTool]", "[Consumables_SupremePizza_Slice]", "[Consumables_Sushi_NigiriSalmon]", "[Consumables_Sushi_NigiriShrimp]", "[Donuts_Assorted_ConsumableTool]", "[HairDyePotionConsumable_Orange]", "[HairDyePotionConsumable_Purple]", "[HairDyePotionConsumable_Yellow]", "[Sandbox_PopUpShop_1_Storefront]", "[Sandbox_PopUpShop_2_Storefront]", "[MakerPenPaletteFreeGiftsScreen]", "[MakerPenPaletteSearchSubscreen]", "[ImportBlockListToRoomBanScreen]", "[MessageOutputNodeVisualization]", "[Quest_Dracula1_ChestCoins_Large]", "[Quest_Dracula1_ChestCoins_Small]", "[Quest_Dracula1_Collectable_Wall]", "[Quest_Dracula1_Hookshot_Sandbox]", "[Quest_Pirate_Ground_GibbetEnemy]", "[Quest_Pirate_Ground_RangedEnemy]", "[Quest_SciFi_KnightAssassinEnemy]", "[RecRoyale_HealthAndShieldPotion]", "[RecRoyale_Shotgun_Ammo_LootTool]", "[Sandbox_Creator_FreeGift_Button]", "[Scaffolding_Shiny_Block_Sandbox]", "[Consumables_Cake_87Flavor_Slice]", "[Consumables_PopcornBall_Flaming]", "[Consumables_Cake_Chocolate_Tray]", "[Consumables_Popcorn_Box_Flaming]", "[Consumables_Cake_RedVelvet_Tray]", "[Consumables_Donut_PinkSprinkles]", "[Consumables_HawaiianPizza_Slice]", "[Consumables_RecCon_Bubbly_Empty]", "[FoodConsumable_ChocolateVariety]", "[HairDyePotionConsumableTool_Red]", "[HairDyePotionConsumable_DarkRed]", "[GameStateInputNodeVisualization]", "[PlayerHitInputNodeVisualization]", "[Quest_Dracula1_ChestCoins_Medium]", "[Quest_Dracula1_Collectable_Large]", "[Quest_Dracula1_Collectable_Small]", "[Quest_Dracula1_MiniBossCoins_Bat]", "[Quest_Goblin_BogMonster_Tentacle]", "[Quest_Dracula1_BossBatDecoyEnemy]", "[Sandbox_Creator_Feedback_Buttons]", "[Consumables_Cake_Chocolate_Slice]", "[Consumables_Cake_RedVelvet_Slice]", "[Consumables_ChocolateVariety_Box]", "[Consumables_PepperoniPizza_Slice]", "[HairDyePotionConsumableTool_Blue]", "[HairDyePotionConsumableTool_Cyan]", "[HairDyePotionConsumableTool_Pink]", "[HairDyePotionConsumableTool_Teal]", "[HairDyePotionConsumable_DarkBlue]", "[HairDyePotionConsumable_DarkPink]", "[AudioSamplerStartRecordingScreen]", "[TranslationSnappingVisualization]", "[MakerPenPaletteSettingsSubscreen]", "[BecomeMemberToPurchaseItemScreen]", "[Quest_Dracula1_MiniBossCoins_Wolf]", "[Quest_Dracula1_Ground_MusketEnemy]", "[RecRoyale_Automatic_Ammo_LootTool]", "[RecRoyale_Explosive_Ammo_LootTool]", "[Consumables_CandyApple_CandyApple]", "[HairDyePotionConsumableTool_Green]", "[HairDyePotionConsumable_PastelRed]", "[MakerPenPaletteClipboardSubscreen]", "[Arena_Hangar3_EliteFlyingEncounter]", "[Arena_Hangar3_EliteGroundEncounter]", "[Quest_Dracula1_BasicBoneMeleeEnemy]", "[Quest_Dracula1_BasicRangedBatEnemy]", "[Quest_Goblin_BasicGroundMeleeEnemy]", "[Quest_Goblin_EliteGroundMeleeEnemy]", "[Quest_Pirate_BasicGroundMeleeEnemy]", "[Quest_SciFi_BasicFlyingRangedEnemy]", "[Quest_SciFi_BasicGroundRangedEnemy]", "[Quest_SciFi_EliteFlyingRangedEnemy]", "[Quest_SciFi_EliteGroundRangedEnemy]", "[HairDyePotionConsumableTool_Orange]", "[HairDyePotionConsumableTool_Purple]", "[HairDyePotionConsumableTool_Yellow]", "[HairDyePotionConsumable_DarkPurple]", "[HairDyePotionConsumable_PastelBlue]", "[HairDyePotionConsumable_PastelCyan]", "[HairDyePotionConsumable_PastelPink]", "[HairDyePotionConsumable_PastelTeal]", "[PlayerAnimationEditorPreviewPlayer]", "[MakerPenPaletteCircuitsV2Subscreen]", "[MakerPenPaletteInventionsSubscreen]", "[Legacy_ScoreInputNodeVisualization]", "[Quest_Dracula1_MiniBossCoins_Musket]", "[Quest_Dracula1_MiniBossSkeletonBone]", "[Quest_Dracula1_BasicLungingBatEnemy]", "[Quest_Goblin_BasicFlyingRangedEnemy]", "[Quest_Goblin_BasicGroundRangedEnemy]", "[Quest_Goblin_EliteFlyingRangedEnemy]", "[Consumables_RecConBubbly_FluteGlass]", "[HairDyePotionConsumableTool_DarkRed]", "[HairDyePotionConsumable_PastelGreen]", "[MakerPenPaletteInventionSetupScreen]", "[GameStateOutputNodeVisualizationOld]", "[PlayerRevivedInputNodeVisualization]", "[Arena_Cyberjunk_EliteFlyingEncounter]", "[Arena_Cyberjunk_EliteGroundEncounter]", "[Quest_Dracula1_BasicLungingWolfEnemy]", "[Quest_Dracula1_MiniBossGround_Musket]", "[Quest_SciFi_TinyGroundExplosiveEnemy]", "[Sandbox_Creator_Room_Currency_Button]", "[Consumables_Donut_ChocolateSprinkles]", "[HairDyePotionConsumableTool_DarkBlue]", "[HairDyePotionConsumableTool_DarkPink]", "[HairDyePotionConsumable_PastelOrange]", "[HairDyePotionConsumable_PastelPurple]", "[HairDyePotionConsumable_PastelYellow]", "[MakerPenPaletteRefillFreeGiftsScreen]", "[MakerPenPaletteNodeGroupConfigScreen]", "[Quest_Dracula1_BasicChargingWolfEnemy]", "[Quest_Dracula1_MiniBossBoneMeleeEnemy]", "[Quest_Dracula1_MiniBossRangedBatEnemy]", "[HairDyePotionConsumableTool_PastelRed]", "[MakerPenPaletteGameRoleSettingsScreen]", "[MakerPenPaletteInventionDetailsScreen]", "[Quest_Dracula1_MiniBossCoins_BoneMelee]", "[Quest_Dracula1_Ground_Bone_ThrownEnemy]", "[Quest_Pirate_Ground_Bottle_ThrownEnemy]", "[Sandbox_Creator_Room_Consumable_Button]", "[HairDyePotionConsumableTool_DarkPurple]", "[HairDyePotionConsumableTool_PastelBlue]", "[HairDyePotionConsumableTool_PastelCyan]", "[HairDyePotionConsumableTool_PastelPink]", "[HairDyePotionConsumableTool_PastelTeal]", "[MakerPenPaletteInventionCreationScreen]", "[MakerPenPaletteSpawnableToolsSubscreen]", "[Legacy_SetScoreOutputNodeVisualization]", "[Arena_Cyberjunk_EliteAirGroundEncounter]", "[Quest_Dracula1_CollectablePumpkin_Small]", "[Quest_Dracula1_MiniBossLungingWolfEnemy]", "[Quest_Goblin_BasicGroundMeleeEnemy_Pike]", "[HairDyePotionConsumableTool_PastelGreen]", "[MakerPenPaletteShapesAndColorsSubscreen]", "[Arena_Hangar2_MainframeWaveLeftEncounter]", "[Quest_Dracula1_MiniBossCoins_BoneThrower]", "[HairDyePotionConsumableTool_PastelOrange]", "[HairDyePotionConsumableTool_PastelPurple]", "[HairDyePotionConsumableTool_PastelYellow]", "[MakerPenPaletteChooseFreeGiftToBuyScreen]", "[MakerPenPaletteInventionPublishingScreen]", "[Arena_Hangar2_MainframeWaveRightEncounter]", "[Quest_Pirate_Ground_Explosive_ThrownEnemy]", "[Arena_Hangar2_MainframeWaveCenterEncounter]", "[Quest_Dracula1_BasicRangedBatEnemy_Inverted]", "[Quest_Dracula1_BasicLungingBatEnemy_Inverted]", "[Quest_Dracula1_MiniBossGroundBoneThrownEnemy]", "[MakerPenPaletteBuyFreeGiftsConfirmationScreen]"];
+
+    let acSelectedIndex = -1;
+    let acMatches = [];
+
+    function onPrefabInput() {
+      const input = document.getElementById('prefabInput');
+      const dropdown = document.getElementById('prefabDropdown');
+      const ghost = document.getElementById('prefabGhost');
+      const val = input.value.toLowerCase();
+
+      if (!val) {
+        hideDropdown();
+        ghost.textContent = '';
+        syncSpawnSettings();
+        return;
+      }
+
+      acMatches = PREFABS.filter(p => p.toLowerCase().includes(val)).slice(0, 20);
+      acSelectedIndex = -1;
+
+      // Ghost suggestion (first match starting with input)
+      const startMatch = PREFABS.find(p => p.toLowerCase().startsWith(val));
+      ghost.textContent = startMatch ? input.value + startMatch.slice(input.value.length) : '';
+
+      // Dropdown
+      if (acMatches.length > 0) {
+        dropdown.innerHTML = acMatches.map((m, i) =>
+          `<div class="autocomplete-item" onclick="selectPrefab('${m}')">${m}</div>`
+        ).join('');
+        dropdown.classList.add('show');
+      } else {
+        hideDropdown();
+      }
+
+      syncSpawnSettings();
+    }
+
+    function onPrefabKeydown(e) {
+      const dropdown = document.getElementById('prefabDropdown');
+      const items = dropdown.querySelectorAll('.autocomplete-item');
+
+      if (e.key === 'Tab' && document.getElementById('prefabGhost').textContent) {
+        e.preventDefault();
+        document.getElementById('prefabInput').value = document.getElementById('prefabGhost').textContent;
+        document.getElementById('prefabGhost').textContent = '';
+        hideDropdown();
+        syncSpawnSettings();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        acSelectedIndex = Math.min(acSelectedIndex + 1, items.length - 1);
+        updateDropdownSelection(items);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        acSelectedIndex = Math.max(acSelectedIndex - 1, 0);
+        updateDropdownSelection(items);
+      } else if (e.key === 'Enter' && acSelectedIndex >= 0) {
+        e.preventDefault();
+        selectPrefab(acMatches[acSelectedIndex]);
+      }
+    }
+
+    function updateDropdownSelection(items) {
+      items.forEach((item, i) => {
+        item.classList.toggle('selected', i === acSelectedIndex);
+      });
+    }
+
+    function selectPrefab(prefab) {
+      document.getElementById('prefabInput').value = prefab;
+      document.getElementById('prefabGhost').textContent = '';
+      hideDropdown();
+      syncSpawnSettings();
+    }
+
+    function hideDropdown() {
+      document.getElementById('prefabDropdown').classList.remove('show');
+    }
+
+    function syncSpawnSettings() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+      const prefab = document.getElementById('prefabInput').value.trim();
+      const scale = parseFloat(document.getElementById('scaleInput').value) || 1.0;
+      const amount = parseInt(document.getElementById('amountInput').value) || 1;
+
+      // Only send if prefab is set, otherwise use default [QuestSword]
+      const cmd = {
+        cmd: "set_spawn_settings",
+        prefab: prefab || "[QuestSword]",
+        scale: scale,
+        amount: amount
+      };
+
+      ws.send(JSON.stringify(cmd));
+    }
+  </script>
+</body>
+
+</html>
